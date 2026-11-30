@@ -2,6 +2,11 @@
 
 What's new in each release of Calendar. The newest is at the top.
 
+## 0.1.3
+
+Widgets
+- The Agenda and Month widgets now show a preview of themselves in your launcher's widget list, filled with example events so you can see what you're adding. The previews appear after you've opened the app once.
+
 ## 0.1.2
 
 Widgets
