@@ -19,6 +19,7 @@ import app.agenda.calendar.data.Settings
 import app.agenda.calendar.data.calendarColors
 import app.agenda.calendar.util.contentChanges
 import app.agenda.calendar.widgets.keepWidgetsCurrent
+import app.agenda.calendar.widgets.publishWidgetPreviewsSoon
 import app.agenda.calendar.widgets.refreshWidgetsSoon
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -135,7 +136,8 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Called each time the app comes to the front: picks up a new day and permission changes,
-     * and makes sure any widgets are being kept current.
+     * makes sure any widgets are being kept current, and gives the widgets previews in the
+     * launcher's widget list if they have none yet.
      */
     fun onForeground() {
         val now = LocalDate.now()
@@ -146,6 +148,7 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (hasAccess() != _access.value) onAccessChanged()
         keepWidgetsCurrent(getApplication())
+        publishWidgetPreviewsSoon(getApplication(), always = false)
     }
 
     private fun hasAccess(): Boolean {

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -55,6 +56,7 @@ import app.agenda.calendar.data.MonthWidgetCell
 import app.agenda.calendar.data.monthGrid
 import app.agenda.calendar.data.monthWidgetCells
 import app.agenda.calendar.data.monthWidgetMonth
+import app.agenda.calendar.data.previewOccurrences
 import app.agenda.calendar.ui.components.Formats
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -72,10 +74,24 @@ val MONTH_OFFSET = intPreferencesKey("month_offset")
  * The Month widget: a month of days on a rounded card cut into cells, like the app's Month
  * view, with a dot for each event (up to three) and today circled. The arrows move between
  * months; tapping a day opens the app on it. Tapping the month's name opens the app, or comes
- * back to this month when another month is showing.
+ * back to this month when another month is showing. Its preview in the launcher's widget list
+ * is this month with made-up events.
  */
 class MonthWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
+
+    // The picker's preview is drawn once, at about the 4 by 4 cells a new widget starts at.
+    override val previewSizeMode = SizeMode.Responsive(setOf(DpSize(300.dp, 300.dp)))
+
+    /** The launcher's widget list shows this: this month with made-up events, not the user's. */
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val today = LocalDate.now()
+        val month = YearMonth.from(today)
+        val firstDay = widgetFirstDay(context)
+        val cells = monthWidgetCells(month, firstDay, previewOccurrences(today, previewTitles(context)), today)
+        val shown = Shown(month, today, firstDay, cells)
+        provideContent { GlanceTheme { Month(shown, offset = 0) } }
+    }
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {

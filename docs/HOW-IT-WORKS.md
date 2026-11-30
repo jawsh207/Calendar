@@ -92,7 +92,10 @@ The storage keeps times as milliseconds. Two things about that shape the app:
   it whenever the calendar storage changes (Android runs a small job for each change, a couple
   of seconds after it, so a sync redraws once), at midnight, when the clock, time zone, language
   or week start changes, when access is given, and after a restart or app update. While there
-  are no widgets none of this is set up.
+  are no widgets none of this is set up. Each widget's preview in the launcher's widget list is
+  the widget itself drawn with made-up events, handed to Android when the app first opens and
+  again after an update or a language change (Android allows this only a couple of times an
+  hour).
 - **Launcher shortcuts.** Long-pressing the app's icon offers New event, Search and Today.
   Test builds have their own copy of the shortcut list, because a shortcut names the app it
   opens and test builds have a different name.
@@ -116,11 +119,11 @@ The storage keeps times as milliseconds. Two things about that shape the app:
 | Asking for access, the back stack and screen animations, handling requests | `ui/CalendarApp.kt`, `ui/Navigation.kt` |
 | Requests from other apps, widget taps, launcher shortcuts and reminder taps | `MainActivity.kt`, `intents/ExternalRequest.kt` |
 | The launcher shortcuts and their icons | `res/xml/shortcuts.xml` (and the test builds' copy in `src/dev/res/xml/shortcuts.xml`), `res/mipmap-anydpi/shortcut_*.xml` |
-| What the widgets show: the Agenda widget's days, the Month widget's month and cells | `data/WidgetLayout.kt` |
+| What the widgets show: the Agenda widget's days, the Month widget's month and cells, the previews' made-up events | `data/WidgetLayout.kt` |
 | The Agenda widget | `widgets/AgendaWidget.kt`, `res/xml/agenda_widget_info.xml` |
 | The Month widget and its arrows | `widgets/MonthWidget.kt`, `res/xml/month_widget_info.xml` |
 | What the widgets share: their taps, the access check, the frame | `widgets/WidgetParts.kt` |
-| Keeping the widgets current: the storage watch, the midnight alarm, clock and restart changes | `widgets/WidgetUpdates.kt` |
+| Keeping the widgets current: the storage watch, the midnight alarm, clock and restart changes; publishing their previews | `widgets/WidgetUpdates.kt` |
 | Reminder notifications | `reminders/ReminderReceiver.kt` |
 | Dates and times in the phone's language and clock style, event times, reminder and repeat wording | `ui/components/Format.kt` |
 | Event cards, coloured labels, day headings | `ui/components/Events.kt` |

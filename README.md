@@ -65,6 +65,8 @@ Two home screen widgets, both in the wallpaper's colours and resizable:
 
 They follow the app's week start, and redraw when any event or calendar changes (here, in
 another app or from a sync), at midnight, and when the clock, time zone or language changes.
+In the launcher's widget list each shows a preview of itself filled with made-up events (never
+yours); the previews appear once the app has been opened once.
 
 Long-press the app's icon for **New event**, **Search** and **Today** (opens the calendar on
 today). They can be dragged onto the home screen as icons of their own.

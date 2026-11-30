@@ -61,6 +61,19 @@
     <string name="widget_agenda_description">What\'s coming up, day by day</string>
     <string name="widget_month_name">Month</string>
     <string name="widget_month_description">A month at a glance, with a dot for each event</string>
+    <!-- Made-up events the widgets' previews in the launcher's widget list show, in this order:
+         two today, an all-day one tomorrow, then a few spread over the month. -->
+    <string-array name="widget_preview_events">
+        <item>Team stand-up</item>
+        <item>Lunch with Sam</item>
+        <item>Mum\'s birthday</item>
+        <item>Climbing</item>
+        <item>Dentist</item>
+        <item>Project review</item>
+        <item>Holiday</item>
+        <item>Concert</item>
+        <item>Breakfast meeting</item>
+    </string-array>
     <string name="widget_no_access">Tap to give Calendar access to your calendars</string>
 
     <!-- Launcher shortcuts -->

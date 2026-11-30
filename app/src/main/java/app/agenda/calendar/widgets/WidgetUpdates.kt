@@ -7,6 +7,7 @@ import android.app.job.JobParameters
 import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -32,6 +33,8 @@ import kotlinx.coroutines.launch
  * - when the clock, time zone, language or 12/24-hour setting changes, and after the phone
  *   starts or the app is updated, through [WidgetClockReceiver];
  * - when the app is given calendar access or the week's first day changes, from the app.
+ *
+ * Their previews in the launcher's widget list are drawn here too ([publishWidgetPreviews]).
  */
 
 /** Redraws every Calendar widget on the home screen with the calendar storage as it is now. */
@@ -45,6 +48,34 @@ suspend fun refreshWidgets(context: Context) {
             widget.update(app, id)
         }
     }
+}
+
+/**
+ * Draws the widgets' previews for the launcher's widget list and hands them to Android, which
+ * keeps them until the next time. With [always] false, only widgets that have no preview yet are
+ * drawn, which is the case until the app first runs. Android allows this only a couple of times
+ * an hour, so a refused try is simply left for the next one.
+ */
+suspend fun publishWidgetPreviews(context: Context, always: Boolean) {
+    val app = context.applicationContext
+    val manager = GlanceAppWidgetManager(app)
+    val providers = AppWidgetManager.getInstance(app).getInstalledProvidersForPackage(app.packageName, null)
+    fun hasPreview(receiver: Class<*>): Boolean = providers.any {
+        it.provider.className == receiver.name &&
+            it.generatedPreviewCategories and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0
+    }
+    if (always || !hasPreview(AgendaWidgetReceiver::class.java)) {
+        if (!manager.setWidgetPreviews<AgendaWidgetReceiver>()) return
+    }
+    if (always || !hasPreview(MonthWidgetReceiver::class.java)) {
+        manager.setWidgetPreviews<MonthWidgetReceiver>()
+    }
+}
+
+/** [publishWidgetPreviews] in the background, for callers that can't wait. */
+fun publishWidgetPreviewsSoon(context: Context, always: Boolean) {
+    val app = context.applicationContext
+    CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { publishWidgetPreviews(app, always) }
 }
 
 /** Whether any Calendar widget is on a home screen. */
@@ -149,17 +180,25 @@ class CalendarChangeJob : JobService() {
  * Redraws the widgets when the day or the way dates are shown changes: the midnight alarm, the
  * clock or time zone being changed (which is also how Android announces the 12/24-hour
  * setting), the language changing, and the phone starting up or the app being updated, after
- * which the storage watch and the alarm have to be set up again.
+ * which the storage watch and the alarm have to be set up again. An update or a new language
+ * also has the widget previews drawn again.
  */
 class WidgetClockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
-        if (!hasWidgets(app)) return
+        // A new version may draw the widgets differently, and a new language changes the
+        // previews' words, so their previews are drawn again even with no widget placed.
+        val newPreviews = intent.action == Intent.ACTION_MY_PACKAGE_REPLACED || intent.action == Intent.ACTION_LOCALE_CHANGED
+        val widgets = hasWidgets(app)
+        if (!widgets && !newPreviews) return
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             try {
-                refreshWidgets(app)
-                keepWidgetsCurrent(app)
+                if (newPreviews) publishWidgetPreviews(app, always = true)
+                if (widgets) {
+                    refreshWidgets(app)
+                    keepWidgetsCurrent(app)
+                }
             } finally {
                 pending.finish()
             }

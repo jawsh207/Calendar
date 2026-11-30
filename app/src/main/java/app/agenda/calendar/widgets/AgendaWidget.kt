@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -46,6 +47,7 @@ import app.agenda.calendar.data.AGENDA_WIDGET_DAYS
 import app.agenda.calendar.data.CalendarRepository
 import app.agenda.calendar.data.Occurrence
 import app.agenda.calendar.data.agendaWidgetDays
+import app.agenda.calendar.data.previewOccurrences
 import app.agenda.calendar.ui.components.Formats
 import app.agenda.calendar.ui.components.timeText
 import java.time.LocalDate
@@ -55,10 +57,21 @@ import kotlinx.coroutines.withContext
 /**
  * The Agenda widget: today's date with a + for a new event, and the next 30 days that have
  * something on, as in the app's Agenda view. Tapping an event opens it, tapping a day's
- * heading or the date opens the app on that day.
+ * heading or the date opens the app on that day. Its preview in the launcher's widget list is
+ * the same drawing with made-up events.
  */
 class AgendaWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
+
+    // The picker's preview is drawn once, at about the 4 by 3 cells a new widget starts at.
+    override val previewSizeMode = SizeMode.Responsive(setOf(DpSize(300.dp, 220.dp)))
+
+    /** The launcher's widget list shows this: the widget with made-up events, not the user's. */
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        val today = LocalDate.now()
+        val shown = Shown(today, agendaWidgetDays(previewOccurrences(today, previewTitles(context)), today))
+        provideContent { GlanceTheme { Agenda(shown) } }
+    }
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val first = load(context)

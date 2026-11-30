@@ -57,6 +57,10 @@ fun hasCalendarAccess(context: Context): Boolean =
 /** The phone's language as the widget's context sees it. */
 fun widgetLocale(context: Context): Locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
 
+/** The made-up event titles the widget previews use, in the phone's language. */
+fun previewTitles(context: Context): List<String> =
+    context.resources.getStringArray(R.array.widget_preview_events).toList()
+
 /** The day weeks start on, from the app's settings, as the Month view uses. */
 suspend fun widgetFirstDay(context: Context): DayOfWeek = Settings(context).firstDay.first().day(widgetLocale(context))
 

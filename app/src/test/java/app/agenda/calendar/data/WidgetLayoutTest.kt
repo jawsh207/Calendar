@@ -65,4 +65,16 @@ class WidgetLayoutTest {
         assertEquals(1, cells.getValue(today.plusDays(1)).dots.size)
         assertTrue(cells.getValue(today.plusDays(2)).dots.isEmpty())
     }
+
+    @Test
+    fun previewHasEventsTodayAndAcrossTheMonth() {
+        val titles = listOf("A", "B", "C")
+        val events = previewOccurrences(today, titles, TEST_ZONE)
+        assertTrue(events.count { it.isOn(today) } >= 2)
+        assertEquals(titles, events.take(3).map { it.title })
+        assertTrue(events.any { it.allDay })
+        val days = agendaWidgetDays(events, today)
+        assertEquals(today, days.first().first)
+        assertTrue(days.size >= 4)
+    }
 }
