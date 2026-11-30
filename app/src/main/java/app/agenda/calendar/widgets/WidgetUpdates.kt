@@ -19,6 +19,7 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -66,9 +67,18 @@ suspend fun publishWidgetPreviews(context: Context, always: Boolean) {
             it.generatedPreviewCategories and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0
     }
     listOf(AgendaWidgetReceiver::class, MonthWidgetReceiver::class).forEach { receiver ->
+        // Android can be slow to list a newly installed app's widgets, and refuses a preview
+        // for one it hasn't listed; that's left for the next try rather than allowed to crash.
+        if (providers.none { it.provider.className == receiver.java.name }) return@forEach
         if (always || !hasPreview(receiver.java)) {
-            val result = manager.setWidgetPreviews(receiver)
-            Log.i("CalendarWidgets", "Preview for ${receiver.simpleName}: result $result")
+            try {
+                val result = manager.setWidgetPreviews(receiver)
+                Log.i("CalendarWidgets", "Preview for ${receiver.simpleName}: result $result")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: RuntimeException) {
+                Log.w("CalendarWidgets", "Preview for ${receiver.simpleName} refused", e)
+            }
         }
     }
 }
