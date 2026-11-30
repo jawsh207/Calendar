@@ -13,6 +13,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
+import android.util.Log
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
@@ -54,7 +55,7 @@ suspend fun refreshWidgets(context: Context) {
  * Draws the widgets' previews for the launcher's widget list and hands them to Android, which
  * keeps them until the next time. With [always] false, only widgets that have no preview yet are
  * drawn, which is the case until the app first runs. Android allows this only a couple of times
- * an hour, so a refused try is simply left for the next one.
+ * an hour, so a refused try is only logged and left for the next one.
  */
 suspend fun publishWidgetPreviews(context: Context, always: Boolean) {
     val app = context.applicationContext
@@ -64,11 +65,11 @@ suspend fun publishWidgetPreviews(context: Context, always: Boolean) {
         it.provider.className == receiver.name &&
             it.generatedPreviewCategories and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0
     }
-    if (always || !hasPreview(AgendaWidgetReceiver::class.java)) {
-        if (!manager.setWidgetPreviews<AgendaWidgetReceiver>()) return
-    }
-    if (always || !hasPreview(MonthWidgetReceiver::class.java)) {
-        manager.setWidgetPreviews<MonthWidgetReceiver>()
+    listOf(AgendaWidgetReceiver::class, MonthWidgetReceiver::class).forEach { receiver ->
+        if (always || !hasPreview(receiver.java)) {
+            val result = manager.setWidgetPreviews(receiver)
+            Log.i("CalendarWidgets", "Preview for ${receiver.simpleName}: result $result")
+        }
     }
 }
 
