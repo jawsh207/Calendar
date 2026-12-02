@@ -1,5 +1,6 @@
 package app.agenda.calendar.ui.search
 
+import app.agenda.calendar.ui.theme.searchBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,7 +86,7 @@ fun SearchScreen(viewModel: CalendarViewModel, onOpen: (Occurrence) -> Unit, onB
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.searchBar, modifier = Modifier.fillMaxWidth().height(56.dp)) {
                     Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
                         BasicTextField(

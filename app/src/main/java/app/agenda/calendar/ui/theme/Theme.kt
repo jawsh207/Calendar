@@ -6,6 +6,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -40,17 +42,25 @@ fun Typography.withFontFamily(family: FontFamily): Typography = copy(
 )
 
 /**
- * The app's theme, the same as Dialtone's: wallpaper colours on Material 3 Expressive, with
- * pages on surfaceContainerLow so the bottom bar (surfaceContainer) sits a shade darker.
- * Cards use surfaceBright and search bars surfaceContainerHighest.
+ * The search bar colour: white in light mode, like the system Settings app's search bar. In dark
+ * mode the matching role is the darkest surface and sinks into the page, so it stays a step lighter.
+ */
+val ColorScheme.searchBar: Color
+    @Composable get() = if (isSystemInDarkTheme()) surfaceContainerHighest else surfaceContainerLowest
+
+/**
+ * The app's theme, the same as Dialtone's: wallpaper colours on Material 3 Expressive, with the
+ * system Settings app's colour roles so cards stand out the same way. Pages are on
+ * surfaceContainer (as is the bottom bar, which blends into them), cards use surfaceBright and
+ * search bars [searchBar].
  */
 @Composable
 fun CalendarTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val context = LocalContext.current
     val wallpaper = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     val colorScheme = wallpaper.copy(
-        background = wallpaper.surfaceContainerLow,
-        surface = wallpaper.surfaceContainerLow,
+        background = wallpaper.surfaceContainer,
+        surface = wallpaper.surfaceContainer,
     )
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
