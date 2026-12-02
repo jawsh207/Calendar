@@ -2,6 +2,12 @@
 
 What's new in each release of Calendar. The newest is at the top.
 
+## 0.1.4
+
+Look
+- Colours now match your phone's Settings app: pages are a shade deeper, so cards stand out from them.
+- Search bars are white in light mode, like the one in Settings. Dark mode keeps its search bar as before.
+
 ## 0.1.3
 
 Widgets
