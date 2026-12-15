@@ -130,6 +130,7 @@ The storage keeps times as milliseconds. Two things about that shape the app:
 | Date, time and choice dialogs, colour swatches | `ui/components/Pickers.kt` |
 | The Today button's icon, with today's date drawn in | `ui/components/TodayIcon.kt` |
 | Hearing about changes in the storage | `util/ContentChanges.kt` |
+| Publishing on Zapstore, by hand from the Actions tab: the store listing, the publish and claim workflows, and the one file they add to Zapstore's publishing tool | `zapstore.yaml`, `.github/workflows/zapstore-publish.yml`, `.github/workflows/zapstore-claim.yml`, `.github/zapstore/ci_proof_signer.go` |
 | The look: theme, font, search bar, top and bottom bars, grouped cards, empty states, press animation | `ui/theme/Theme.kt`, `ui/components/SearchPill.kt`, `ui/components/TopBars.kt`, `ui/components/BottomBar.kt`, `ui/components/Rows.kt`, `ui/components/Lists.kt`, `ui/components/Motion.kt` |
 
 ## Permissions

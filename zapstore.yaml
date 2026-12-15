@@ -1,0 +1,22 @@
+# The Zapstore listing (zapstore.dev). New releases come from this repository's GitHub releases:
+# Zapstore reads each release's notes and its signed calendar-release.apk. The icon and name come
+# from the APK. See README › Zapstore.
+repository: https://github.com/jawsh207/Calendar
+release_filter: '^v[0-9]+\.[0-9]+\.[0-9]+$'
+match: '^calendar-release\.apk$'
+
+summary: A calendar for Android 16 that keeps your events in the phone's shared calendar
+description: |
+  A calendar app for Android 16 and up, in your wallpaper's colours. It keeps nothing to itself:
+  events live in Android's shared calendar storage, so other calendar apps, widgets and synced
+  accounts (DAVx⁵, Exchange…) see the same events.
+
+  - **Four views**: Month, Week, Agenda and Planner. The one you used last opens next time.
+  - **Events** with times or all day, repeats, reminders, a place and notes. Repeat rules from
+    other apps are kept as they are.
+  - **No account needed**: calendars made in the app live on the phone.
+  - **Reminders** as notifications.
+  - Search, jump to any date, and swipe between months and weeks.
+license: Apache-2.0
+website: https://github.com/jawsh207/Calendar
+tags: [calendar, agenda, events, material-you]
