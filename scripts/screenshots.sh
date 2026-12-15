@@ -203,10 +203,18 @@ if tap Agenda; then sleep 3; shot agenda
   if tap "Lunch with Maya"; then sleep 3; shot event; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
 fi
 if tap Planner; then sleep 3; shot planner; fi
-if tap "New event"; then sleep 3; shot new-event; adb shell input keyevent KEYCODE_BACK; sleep 2; fi
+# The new-event screen opens the keyboard for the title; it's put away first, since the
+# emulator's keyboard isn't ours to show.
+if tap "New event"; then
+  sleep 3
+  adb shell input keyevent KEYCODE_BACK
+  sleep 2
+  shot new-event
+fi
 
 adb shell cmd uimode night yes
 sleep 3
+adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/.MainActivity" > /dev/null
 sleep 3
 tap Month && sleep 3
