@@ -17,6 +17,16 @@ calendar app and widget on the phone uses.
   and [Dialtone](https://github.com/jawsh207/dialtone): the search bar at the top with Settings
   at its end, and the bottom bar for switching views.
 
+## Screenshots
+
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Month"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="Week"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200" alt="Agenda">
+
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="Planner"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="200" alt="An event"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="200" alt="New event">
+
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="200" alt="Month in dark theme">
+
+Taken on an emulator by the Screenshots workflow (`.github/workflows/screenshots.yml`).
+
 ## Using it
 
 On first launch the app asks for calendar access (read and write) and to show notifications
