@@ -6,12 +6,13 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- The page, with the day grid cut out of it. -->
+    <!-- The page, with the day grid cut out of it. The grid is drawn the opposite way round to the
+         page, which is what makes it a hole; the picked day's ring below works the same way.
+         Don't use fillType="evenOdd" instead: Zapstore ignores it and fills the holes in. -->
     <path
         android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
         android:pathData="M40,34 L68,34 Q74,34 74,40 L74,70 Q74,76 68,76 L40,76 Q34,76 34,70 L34,40 Q34,34 40,34 Z
-            M40,46 L68,46 L68,70 L40,70 Z" />
+            M40,46 L40,70 L68,70 L68,46 Z" />
     <!-- Dots for the days, and the picked day as a ring. -->
     <path
         android:fillColor="#FFFFFF"
@@ -22,7 +23,6 @@
             M54,62 m-2.2,0 a2.2,2.2 0,1 1,4.4 0 a2.2,2.2 0,1 1,-4.4 0" />
     <path
         android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
         android:pathData="M64,62 m-5,0 a5,5 0,1 1,10 0 a5,5 0,1 1,-10 0 Z
             M64,62 m-3,0 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0 Z" />
     <!-- The rings. -->
