@@ -24,12 +24,11 @@ PY
 ); echo "--- tap $1 at $X $Y"; adb shell input tap $X $Y; dump; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity'; }
 adb shell "cmd package query-activities -a android.intent.action.VIEW -t vnd.android.cursor.item/event -d content://com.android.calendar/events/$EV" | grep -E 'match=|packageName=|  name=' 
 pref() { adb shell dumpsys package preferred | grep -A2 'item/event:' | head -3; }
-open "1 fresh"; tap "Calendar"; tap "Just once"; adb shell dumpsys activity activities | grep -E 'Hist|ActivityRecord' | head -5; pref
-open "2 stock used last"; tap "Calendar Dev"; pref
-open "3 after tapping ours in the lower list"
-if grep -q 'Open with Calendar Dev' u.xml; then echo RESULT-switched; tap Always; open "4 after Always"; else
-echo RESULT-not-switched; tap "Calendar Dev"; open "3b second try"
-adb shell am start -a android.settings.APP_OPEN_BY_DEFAULT_SETTINGS -d package:com.google.android.calendar; dump
-adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:com.google.android.calendar; dump
-adb shell pm disable-user --user 0 com.google.android.calendar; open "5 stock disabled"
-adb shell pm enable com.google.android.calendar; sleep 3; open "6 stock enabled again"; pref; fi
+open "1 fresh"; tap "Calendar"; tap "Just once"
+open "2 stuck on stock"; tap "Always" >/dev/null; pref
+open "3 stock is default" | head -3; pref
+echo "=== settings"; adb shell am start -a android.settings.APP_OPEN_BY_DEFAULT_SETTINGS -d package:com.google.android.calendar; sleep 3
+adb shell input swipe 160 560 160 100 300; adb shell input swipe 160 560 160 100 300; dump
+B=$(grep -oiE 'text="Clear def[^"]*"' u.xml | head -1 | cut -d'"' -f2); echo "button: $B"; tap "$B"; pref
+open "4 after clearing"; tap "Calendar Dev"; tap "Always" | tail -2; pref
+open "5 ours is default"
