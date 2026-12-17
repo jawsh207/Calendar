@@ -102,7 +102,8 @@ phone's calendar app:
   opens in the editor, several are listed with **Add all** and the calendar to put them in,
 - opening "add to calendar" web links for Google Calendar, Outlook and Yahoo, which open in the
   editor filled in. Android only sends web links to an app that doesn't own the website once
-  you allow it: **Settings → Open calendar links here → Add link**.
+  you allow it: **Settings → Open calendar links here → Add link**. While Google Calendar is
+  installed and set to open its own links, Android sends Google's links to it.
 
 Nothing is saved until you tap Save or Add all. Files and links are read on the phone. Links
 whose event is only on a website (a shared Google event, a `webcal://` subscription) stay with

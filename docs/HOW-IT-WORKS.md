@@ -110,7 +110,8 @@ The storage keeps times as milliseconds. Two things about that shape the app:
 - **Calendar links.** "Add to calendar" web links for Google Calendar, Outlook and Yahoo open in
   the editor filled in. The whole event is written in the link, so nothing is fetched. Android
   lets only a website's owner open its links automatically, so the user has to allow it first on
-  a page of Android's settings that Settings leads to. Other pages on those sites stay in the
+  a page of Android's settings that Settings leads to. While Google Calendar is installed and
+  set to open its own links, Google's links go to it instead. Other pages on those sites stay in the
   browser.
 
 ## Jobs and where they're done
