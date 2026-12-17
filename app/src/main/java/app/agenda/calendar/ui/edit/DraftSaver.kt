@@ -7,6 +7,7 @@ import app.agenda.calendar.data.Repeat
 import app.agenda.calendar.data.repeatOf
 import app.agenda.calendar.data.ruleOf
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
@@ -28,11 +29,12 @@ val DraftSaver: Saver<EventDraft?, Any> = listSaver(
             draft.endTime.toString(),
             ruleOf(draft.repeat, draft.startDate).orEmpty(),
             draft.reminders.joinToString(","),
+            draft.skipped.joinToString(","),
         )
     },
     restore = { stored ->
         val saved = stored.map { it.toString() }
-        if (saved.size < 12) null else runCatching {
+        if (saved.size < 13) null else runCatching {
             val start = LocalDate.parse(saved[6])
             EventDraft(
                 id = saved[0].toLongOrNull(),
@@ -47,6 +49,7 @@ val DraftSaver: Saver<EventDraft?, Any> = listSaver(
                 endTime = LocalTime.parse(saved[9]),
                 repeat = saved[10].ifEmpty { null }?.let(::repeatOf) ?: Repeat.None,
                 reminders = saved[11].split(',').mapNotNull { it.trim().toIntOrNull() },
+                skipped = saved[12].split(',').filter { it.isNotEmpty() }.map(LocalDateTime::parse),
             )
         }.getOrNull()
     },

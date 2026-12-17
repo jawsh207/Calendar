@@ -3,6 +3,8 @@ package app.agenda.calendar.ui
 import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
+import android.icu.util.TimeZone
+import android.net.Uri
 import android.provider.CalendarContract
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,11 +19,13 @@ import app.agenda.calendar.data.FirstDay
 import app.agenda.calendar.data.Occurrence
 import app.agenda.calendar.data.Settings
 import app.agenda.calendar.data.calendarColors
+import app.agenda.calendar.data.readCalendarFile
 import app.agenda.calendar.util.contentChanges
 import app.agenda.calendar.widgets.keepWidgetsCurrent
 import app.agenda.calendar.widgets.publishWidgetPreviewsSoon
 import app.agenda.calendar.widgets.refreshWidgetsSoon
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +40,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** The most of a calendar file that's read, so a huge or endless one can't fill the memory. */
+private const val MAX_FILE_BYTES = 10 * 1024 * 1024
 
 /**
  * What another app, a widget, a launcher shortcut or a reminder notification asked the app to
@@ -54,6 +61,12 @@ sealed interface Request {
 
     /** Edit event [id]. */
     data class EditEvent(val id: Long) : Request
+
+    /** Read the calendar file at [uri]; what's in it then comes back as a [NewEvent] or [ImportEvents]. */
+    data class OpenFile(val uri: Uri) : Request
+
+    /** Show the events just read from a calendar file. */
+    data object ImportEvents : Request
 
     /** Open search, from the launcher's Search shortcut. */
     data object Search : Request
@@ -260,6 +273,66 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
     /** Turns reminder notifications on or off. */
     fun setNotifications(on: Boolean) {
         viewModelScope.launch { settings.setNotifications(on) }
+    }
+
+    private val _fileEvents = MutableStateFlow<List<EventDraft>?>(null)
+
+    /** The events in the calendar file last opened, waiting to be added; empty when it had none, null when no file is open. */
+    val fileEvents: StateFlow<List<EventDraft>?> = _fileEvents.asStateFlow()
+
+    private val _adding = MutableStateFlow(false)
+
+    /** Whether a file's events are being added right now. */
+    val adding: StateFlow<Boolean> = _adding.asStateFlow()
+
+    private val _refused = MutableStateFlow(false)
+
+    /** Whether the events still in [fileEvents] are ones that couldn't be added. */
+    val refused: StateFlow<Boolean> = _refused.asStateFlow()
+
+    /**
+     * Reads the calendar file at [uri]. One event goes to the editor; several, or a file with
+     * none, go to the import screen.
+     */
+    fun readFile(uri: Uri) {
+        viewModelScope.launch {
+            val events = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bytes = getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readNBytes(MAX_FILE_BYTES) }
+                    // Android knows the Windows time zone names Outlook writes.
+                    readCalendarFile(bytes?.decodeToString().orEmpty(), ZoneId.systemDefault()) { TimeZone.getIDForWindowsID(it, null) }
+                }.getOrDefault(emptyList())
+            }
+            if (events.size == 1) {
+                request(Request.NewEvent(events.first()))
+            } else {
+                _refused.value = false
+                _fileEvents.value = events
+                request(Request.ImportEvents)
+            }
+        }
+    }
+
+    /**
+     * Adds the opened file's events to [calendarId] (or a new calendar on this phone when there's
+     * none to add to), then shows the first one's day. Any the storage refuses stay in
+     * [fileEvents] instead.
+     */
+    fun addFileEvents(calendarId: Long?) {
+        val events = _fileEvents.value.orEmpty()
+        if (events.isEmpty() || _adding.value) return
+        _adding.value = true
+        viewModelScope.launch {
+            val failed = withContext(Dispatchers.IO) {
+                val calendar = calendarId
+                    ?: repository.ensureWritableCalendar(getApplication<Application>().getString(R.string.personal), calendarColors[6])
+                events.filter { event -> runCatching { repository.insert(event.copy(calendarId = calendar)) }.getOrNull() == null }
+            }
+            if (failed.size < events.size) calendarId?.let { settings.setLastCalendar(it) }
+            _adding.value = false
+            _refused.value = failed.isNotEmpty()
+            if (failed.isEmpty()) request(Request.ShowDate(events.first().startDate)) else _fileEvents.value = failed
+        }
     }
 
     private var incomingDraft: EventDraft? = null

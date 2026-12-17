@@ -5,10 +5,12 @@ import android.provider.CalendarContract
 import android.provider.CalendarContract.Events
 import app.agenda.calendar.data.EventDraft
 import app.agenda.calendar.data.Repeat
+import app.agenda.calendar.data.draftFromLink
 import app.agenda.calendar.data.repeatOf
 import app.agenda.calendar.ui.Request
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -21,6 +23,8 @@ import java.time.ZoneOffset
  * - INSERT (with title, beginTime, endTime, allDay, eventLocation, description, rrule extras):
  *   a new event filled in, which the user still has to save;
  * - EDIT content://com.android.calendar/events/<id>: edit it.
+ * - VIEW of an "add to calendar" web link (Google, Outlook, Yahoo): the same;
+ * - VIEW of a calendar file (.ics) another app holds: read its events.
  * Anything else is null and the app just opens.
  */
 fun parseRequest(intent: Intent?, zone: ZoneId = ZoneId.systemDefault()): Request? {
@@ -31,6 +35,9 @@ fun parseRequest(intent: Intent?, zone: ZoneId = ZoneId.systemDefault()): Reques
     val end = intent.getLongExtra(CalendarContract.EXTRA_EVENT_END_TIME, -1L).takeIf { it > 0 }
     return when (intent.action) {
         Intent.ACTION_VIEW -> when {
+            intent.scheme == "https" || intent.scheme == "http" ->
+                draftFromLink(intent.dataString.orEmpty(), zone, LocalDateTime.now())?.let { Request.NewEvent(it) }
+            intent.scheme == "content" && intent.data?.authority != CalendarContract.AUTHORITY -> intent.data?.let { Request.OpenFile(it) }
             eventId != null -> Request.ShowEvent(eventId, begin, end)
             segments.firstOrNull() == "time" -> segments.getOrNull(1)?.toLongOrNull()?.let {
                 Request.ShowDate(Instant.ofEpochMilli(it).atZone(zone).toLocalDate())

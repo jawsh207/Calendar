@@ -234,6 +234,8 @@ class CalendarRepository(private val context: Context) {
                 putNull(Events.DTEND)
                 put(Events.DURATION, durationText(end - start, draft.allDay))
                 put(Events.RRULE, rule)
+                // Only a series from a calendar file has these; the editor never touches an existing event's.
+                draft.skippedText(zone)?.let { put(Events.EXDATE, it) }
             }
         }
     }

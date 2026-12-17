@@ -54,6 +54,75 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="vnd.android.cursor.dir/event" />
             </intent-filter>
+            <!-- "Add to calendar" web links. The groups keep it to links that hold a new event, so the
+                 rest of these websites still opens in the browser. Android only sends them here once
+                 the user allows it under Open by default, which Settings links to. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="calendar.google.com" />
+                <data android:host="www.google.com" />
+                <uri-relative-filter-group>
+                    <data android:pathPrefix="/calendar/" />
+                    <data android:queryPattern=".*action=TEMPLATE.*" />
+                </uri-relative-filter-group>
+                <uri-relative-filter-group>
+                    <data android:pathPrefix="/calendar/" />
+                    <data android:queryPattern=".*action=template.*" />
+                </uri-relative-filter-group>
+                <uri-relative-filter-group>
+                    <data android:pathSuffix="/eventedit" />
+                </uri-relative-filter-group>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="outlook.live.com" />
+                <data android:host="outlook.office.com" />
+                <data android:host="outlook.office365.com" />
+                <uri-relative-filter-group>
+                    <data android:pathSuffix="/deeplink/compose" />
+                </uri-relative-filter-group>
+                <uri-relative-filter-group>
+                    <data android:pathSuffix="/action/compose" />
+                </uri-relative-filter-group>
+                <uri-relative-filter-group>
+                    <data android:pathPrefix="/owa" />
+                    <data android:queryPattern=".*rru=addevent.*" />
+                </uri-relative-filter-group>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="calendar.yahoo.com" />
+                <uri-relative-filter-group>
+                    <data android:queryPattern=".*title=.*" />
+                </uri-relative-filter-group>
+            </intent-filter>
+            <!-- Calendar files (.ics) from a browser's downloads, an email or a file manager. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:mimeType="text/calendar" />
+                <data android:mimeType="application/ics" />
+            </intent-filter>
+            <!-- The same files from apps that don't say what kind they are, told by their name. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="*" android:mimeType="application/octet-stream" android:pathSuffix=".ics" />
+            </intent-filter>
         </activity>
 
         <!-- The calendar storage sends this when an event's reminder is due. It's one of the

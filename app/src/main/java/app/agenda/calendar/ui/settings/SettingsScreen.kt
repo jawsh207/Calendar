@@ -1,5 +1,8 @@
 package app.agenda.calendar.ui.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings as SystemSettings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.MaterialTheme
@@ -48,8 +52,9 @@ private val lengths = listOf(30, 60, 90, 120)
 
 /**
  * Settings, in grouped cards as in the other apps: the calendars to show, which day weeks start
- * on, how long new events last and the reminder they get, and whether the app shows reminder
- * notifications (turned off when another calendar app already does).
+ * on, how long new events last and the reminder they get, whether the app shows reminder
+ * notifications (turned off when another calendar app already does), and the way to Android's
+ * own page for letting calendar web links open here.
  */
 @Composable
 fun SettingsScreen(viewModel: CalendarViewModel, onBack: () -> Unit, onCalendars: () -> Unit) {
@@ -135,6 +140,24 @@ fun SettingsScreen(viewModel: CalendarViewModel, onBack: () -> Unit, onCalendars
                     shape = segmentShape(0, 1),
                     onClick = { viewModel.setNotifications(!notifications) },
                     trailing = { Switch(checked = notifications, onCheckedChange = viewModel::setNotifications) },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+
+            item { SectionHeader(stringResource(R.string.settings_links)) }
+            item {
+                ListRow(
+                    icon = Icons.Outlined.Link,
+                    title = stringResource(R.string.links_title),
+                    summary = stringResource(R.string.links_summary),
+                    shape = segmentShape(0, 1),
+                    // Only the websites' owners can have links open in an app by themselves; for
+                    // any other app Android leaves it to this page of its settings.
+                    onClick = {
+                        runCatching {
+                            context.startActivity(Intent(SystemSettings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+                        }
+                    },
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }

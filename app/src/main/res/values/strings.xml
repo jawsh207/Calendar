@@ -136,6 +136,15 @@
         <item quantity="other"><xliff:g id="count" example="2">%1$d</xliff:g> weeks before</item>
     </plurals>
 
+    <!-- Opening a calendar file -->
+    <string name="import_title">Add events</string>
+    <string name="import_into">Add to</string>
+    <string name="import_add_all">Add all</string>
+    <string name="import_adding">Adding…</string>
+    <string name="import_refused">These couldn\'t be added. The calendar may be read-only or gone.</string>
+    <string name="import_empty_title">No events to add</string>
+    <string name="import_empty_body">The file couldn\'t be read, or everything in it was cancelled.</string>
+
     <!-- Calendars -->
     <string name="calendars">Calendars</string>
     <string name="new_calendar">New calendar</string>
@@ -171,6 +180,9 @@
     <string name="notifications_title">Show reminders</string>
     <string name="notifications_summary">Notify when an event\'s reminder is due. Turn this off if another calendar app already reminds you.</string>
     <string name="channel_reminders">Event reminders</string>
+    <string name="settings_links">Links</string>
+    <string name="links_title">Open calendar links here</string>
+    <string name="links_summary">For “add to calendar” links from Google, Outlook and Yahoo. Android needs your OK: tap here, then Add link, and tick the addresses.</string>
     <string name="settings_about">About</string>
     <string name="about_title">Your calendars, shared</string>
     <string name="about_body">Events are kept in Android\'s shared calendar storage, not inside this app, so every calendar app on the phone sees the same ones. Calendars on this phone stay when the app is removed.</string>

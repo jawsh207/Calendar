@@ -59,8 +59,8 @@ phone.
   switch to show or hide it. This switch is Android's shared one, so other calendar apps follow
   it too. Calendars on this phone can be made, renamed, recoloured and deleted here; synced ones
   are managed by their account's app.
-- **Settings:** the day weeks start on, how long new events last, their default reminder, and
-  whether the app shows reminder notifications.
+- **Settings:** the day weeks start on, how long new events last, their default reminder,
+  whether the app shows reminder notifications, and letting calendar links open here.
 
 ### Widgets and shortcuts
 
@@ -97,7 +97,16 @@ phone's calendar app:
 - opening the calendar at a time (`content://com.android.calendar/time/<ms>`),
 - adding an event (`ACTION_INSERT`, with the title, times, place and notes filled in; it's only
   saved once you tap Save),
-- editing an event (`ACTION_EDIT`).
+- editing an event (`ACTION_EDIT`),
+- opening a calendar file (`.ics`, as attached to invitations, tickets and bookings): one event
+  opens in the editor, several are listed with **Add all** and the calendar to put them in,
+- opening "add to calendar" web links for Google Calendar, Outlook and Yahoo, which open in the
+  editor filled in. Android only sends web links to an app that doesn't own the website once
+  you allow it: **Settings → Open calendar links here → Add link**.
+
+Nothing is saved until you tap Save or Add all. Files and links are read on the phone. Links
+whose event is only on a website (a shared Google event, a `webcal://` subscription) stay with
+the browser or another app, as reading them needs the internet.
 
 ## Permissions
 

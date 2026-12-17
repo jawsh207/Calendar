@@ -60,7 +60,8 @@ The storage keeps times as milliseconds. Two things about that shape the app:
 | Event | One event's details; Edit and Delete, asking "this event or all" for repeating ones | `ui/event/EventScreen.kt` |
 | Editor | Making or changing an event: title, all day, start and end, repeat, calendar (with New calendar), reminders, place, notes | `ui/edit/EditEventScreen.kt`, `ui/settings/CalendarsScreen.kt` (the new calendar dialog) |
 | Search | Finding events by words in their title, place or notes | `ui/search/SearchScreen.kt` |
-| Settings | Calendars, week start, new event length and reminder, reminder notifications | `ui/settings/SettingsScreen.kt` |
+| Add events | The events in an opened calendar file with more than one, the calendar to put them in, and Add all | `ui/importing/ImportScreen.kt` |
+| Settings | Calendars, week start, new event length and reminder, reminder notifications, the way to Android's page for opening links | `ui/settings/SettingsScreen.kt` |
 | Calendars | Every calendar by account with its show/hide switch; making, renaming, recolouring and deleting calendars on this phone | `ui/settings/CalendarsScreen.kt` |
 
 ## Features
@@ -102,6 +103,15 @@ The storage keeps times as milliseconds. Two things about that shape the app:
 - **Requests from other apps.** Opening an event, opening the calendar at a time, adding an
   event (filled in by the other app, saved only when you tap Save) and editing an event, with
   the same requests Google Calendar answers.
+- **Calendar files.** Opening an `.ics` file (from an invitation, a ticket, a download) reads its
+  events, with their repeats, reminders and skipped or moved dates, on the phone's clock. One
+  event opens in the editor; several are listed to add together. Cancelled events are left out.
+  Opening the same file twice adds its events twice.
+- **Calendar links.** "Add to calendar" web links for Google Calendar, Outlook and Yahoo open in
+  the editor filled in. The whole event is written in the link, so nothing is fetched. Android
+  lets only a website's owner open its links automatically, so the user has to allow it first on
+  a page of Android's settings that Settings leads to. Other pages on those sites stay in the
+  browser.
 
 ## Jobs and where they're done
 
@@ -124,6 +134,8 @@ The storage keeps times as milliseconds. Two things about that shape the app:
 | The Month widget and its arrows | `widgets/MonthWidget.kt`, `res/xml/month_widget_info.xml` |
 | What the widgets share: their taps, the access check, the frame | `widgets/WidgetParts.kt` |
 | Keeping the widgets current: the storage watch, the midnight alarm, clock and restart changes; publishing their previews | `widgets/WidgetUpdates.kt` |
+| Reading calendar files: events, time zones, skipped repeats | `data/CalendarFile.kt` |
+| Reading "add to calendar" web links | `data/CalendarLink.kt` |
 | Reminder notifications | `reminders/ReminderReceiver.kt` |
 | Dates and times in the phone's language and clock style, event times, reminder and repeat wording | `ui/components/Format.kt` |
 | Event cards, coloured labels, day headings | `ui/components/Events.kt` |

@@ -34,6 +34,9 @@ sealed interface Screen {
     /** Showing, hiding and making calendars. */
     data object Calendars : Screen
 
+    /** The events in a calendar file that was opened, to add them all. */
+    data object Import : Screen
+
     /** Settings. */
     data object Settings : Screen
 }
@@ -43,6 +46,7 @@ private fun Screen.encode(): String = when (this) {
     Screen.Search -> "search"
     Screen.Settings -> "settings"
     Screen.Calendars -> "calendars"
+    Screen.Import -> "import"
     is Screen.Event -> "event:$id:${begin ?: ""}:${end ?: ""}"
     is Screen.Edit -> "edit:${id ?: ""}:${begin ?: ""}:${scope.name}:${day ?: ""}:${hour ?: ""}"
 }
@@ -54,6 +58,7 @@ private fun decode(text: String): Screen? {
         "search" -> Screen.Search
         "settings" -> Screen.Settings
         "calendars" -> Screen.Calendars
+        "import" -> Screen.Import
         "event" -> parts.getOrNull(1)?.toLongOrNull()?.let { Screen.Event(it, parts.getOrNull(2)?.toLongOrNull(), parts.getOrNull(3)?.toLongOrNull()) }
         "edit" -> Screen.Edit(
             id = parts.getOrNull(1)?.toLongOrNull(),

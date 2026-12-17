@@ -72,6 +72,7 @@ import app.agenda.calendar.data.calendarColors
 import app.agenda.calendar.data.Repeat
 import app.agenda.calendar.data.draftOf
 import app.agenda.calendar.data.newDraft
+import app.agenda.calendar.data.preferredCalendar
 import app.agenda.calendar.data.reminderChoices
 import app.agenda.calendar.data.repeatChoices
 import app.agenda.calendar.ui.CalendarViewModel
@@ -125,7 +126,7 @@ fun EditEventScreen(viewModel: CalendarViewModel, screen: Screen.Edit, onClose: 
         if (draft != null) return@LaunchedEffect
         val all = viewModel.calendars.filterNotNull().first()
         val usable = all.filter { it.writable && it.visible }.ifEmpty { all.filter { it.writable } }
-        val preferred = viewModel.lastCalendar.value?.takeIf { id -> usable.any { it.id == id } } ?: usable.firstOrNull()?.id
+        val preferred = preferredCalendar(all, viewModel.lastCalendar.value)
         val start = if (screen.id == null) {
             val incoming = viewModel.takeDraft()
             incoming?.copy(calendarId = incoming.calendarId?.takeIf { id -> usable.any { it.id == id } } ?: preferred)

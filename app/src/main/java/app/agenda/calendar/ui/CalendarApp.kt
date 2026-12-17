@@ -37,6 +37,7 @@ import app.agenda.calendar.data.Occurrence
 import app.agenda.calendar.ui.edit.EditEventScreen
 import app.agenda.calendar.ui.event.EventScreen
 import app.agenda.calendar.ui.home.HomeScreen
+import app.agenda.calendar.ui.importing.ImportScreen
 import app.agenda.calendar.ui.search.SearchScreen
 import app.agenda.calendar.ui.settings.CalendarsScreen
 import app.agenda.calendar.ui.settings.SettingsScreen
@@ -104,6 +105,8 @@ private fun Screens(viewModel: CalendarViewModel) {
                 open(Screen.Edit())
             }
             is Request.EditEvent -> open(Screen.Edit(id = asked.id, scope = EditScope.All))
+            is Request.OpenFile -> viewModel.readFile(asked.uri)
+            Request.ImportEvents -> if (stack.last() != Screen.Import) open(Screen.Import)
             Request.Search -> if (stack.last() != Screen.Search) open(Screen.Search)
         }
     }
@@ -141,6 +144,7 @@ private fun Screens(viewModel: CalendarViewModel) {
                 Screen.Search -> SearchScreen(viewModel, onOpen = openOccurrence, onBack = back)
                 Screen.Settings -> SettingsScreen(viewModel, onBack = back, onCalendars = { open(Screen.Calendars) })
                 Screen.Calendars -> CalendarsScreen(viewModel, onBack = back)
+                Screen.Import -> ImportScreen(viewModel, onClose = back)
                 is Screen.Event -> EventScreen(
                     viewModel, screen.id, screen.begin, screen.end,
                     onBack = back,

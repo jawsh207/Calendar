@@ -6,12 +6,14 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 /**
  * An event as it's being written in the editor, in days and clock times rather than the
  * milliseconds the calendar storage keeps. For an all-day event the times are ignored and
- * [endDate] is the last day it's on.
+ * [endDate] is the last day it's on. [skipped] are the starts of repeats a series from a
+ * calendar file leaves out; for events already in the storage it's empty, as Android keeps those itself.
  */
 data class EventDraft(
     val id: Long? = null,
@@ -26,6 +28,7 @@ data class EventDraft(
     val endTime: LocalTime,
     val repeat: Repeat = Repeat.None,
     val reminders: List<Int> = emptyList(),
+    val skipped: List<LocalDateTime> = emptyList(),
 ) {
     /** When it starts, as a date and time (midnight for an all-day event). */
     val start: LocalDateTime get() = if (allDay) startDate.atStartOfDay() else startDate.atTime(startTime)
@@ -43,6 +46,15 @@ data class EventDraft(
         start.atZone(zone).toInstant().toEpochMilli() to end.atZone(zone).toInstant().toEpochMilli()
     }
 
+    /**
+     * The [skipped] repeats as the storage writes them (its EXDATE): UTC times, or plain days for
+     * an all-day event. Null when there are none.
+     */
+    fun skippedText(zone: ZoneId): String? = skipped.joinToString(",") { skip ->
+        if (allDay) skip.format(DateTimeFormatter.BASIC_ISO_DATE)
+        else skip.atZone(zone).withZoneSameInstant(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'"))
+    }.ifEmpty { null }
+
     /** Moves the start to [date], taking the end along so the event keeps its length. */
     fun withStartDate(date: LocalDate): EventDraft {
         val shift = ChronoUnit.DAYS.between(startDate, date)
@@ -58,6 +70,15 @@ data class EventDraft(
 
     /** Adds [minutes] to the reminders, keeping them in order and without repeats. */
     fun withReminder(minutes: Int): EventDraft = copy(reminders = (reminders + minutes).distinct().sorted())
+}
+
+/**
+ * The calendar new events go into unless another is picked: the last one used ([last]) if it
+ * can still take events and is shown, otherwise the first that can. Null when none can.
+ */
+fun preferredCalendar(all: List<CalendarInfo>, last: Long?): Long? {
+    val usable = all.filter { it.writable && it.visible }.ifEmpty { all.filter { it.writable } }
+    return last?.takeIf { id -> usable.any { it.id == id } } ?: usable.firstOrNull()?.id
 }
 
 /**
