@@ -2,6 +2,13 @@
 
 What's new in each release of Calendar. The newest is at the top.
 
+## 0.1.5
+
+Links and files
+- Open calendar files (.ics), like the ones attached to invitations, tickets and bookings. A single event opens ready to save; a file with several lists them, so you can pick a calendar and add them all at once. Repeats, reminders and skipped dates come along.
+- "Add to calendar" links for Google, Outlook and Yahoo can open here with the event filled in. Nothing is fetched from the internet, and nothing is saved until you tap Save.
+- Android needs your OK before web links open in the app: go to Settings > Open calendar links here, tap Add link and tick the addresses.
+
 ## 0.1.4
 
 Look
