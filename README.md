@@ -203,3 +203,6 @@ copy the `signature:` and `cert:` lines from the run's summary back into the cla
 ## License
 
 Apache License 2.0 (see `LICENSE`). Third-party parts are listed in `NOTICE`.
+
+The app carries these texts too, in `app/src/main/assets/licenses/`. When `LICENSE` or `NOTICE`
+changes, copy it there as `LICENSE.txt` or `NOTICE.txt`.
